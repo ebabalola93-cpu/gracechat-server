@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GraceChat — Your Christian AI Companion</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --parchment: #fdf8f0;
+  --parchment-dark: #f5edd8;
+  --gold: #c8972a;
+  --gold-light: #e8b84b;
+  --gold-glow: rgba(200, 151, 42, 0.15);
+  --deep: #1a1409;
+  --text: #2d2212;
+  --text-soft: #7a6840;
+  --text-muted: #b09a6e;
+  --user-bg: #2b4a8c;
+  --user-text: #f0f4ff;
+  --grace-bg: #fff9ee;
+  --grace-border: #e8d9b8;
+  --divider: #e0cfa8;
+  --shadow: rgba(26, 20, 9, 0.1);
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--parchment);
+  color: var(--text);
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── Header ── */
+header {
+  background: var(--deep);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.logo-mark {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(200,151,42,0.4);
+}
+
+.header-text h1 {
+  font-family: 'Lora', serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+
+.header-text p {
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.shield-badge {
+  margin-left: auto;
+  background: rgba(200,151,42,0.15);
+  border: 1px solid rgba(200,151,42,0.3);
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-size: 11px;
+  color: var(--gold-light);
+  display: flex; align-items: center; gap: 5px;
+  white-space: nowrap;
+}
+
+/* ── Verse Banner ── */
+.verse-banner {
+  background: linear-gradient(135deg, #1e3a6e, #2b4a8c);
+  padding: 10px 20px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.verse-banner p {
+  font-family: 'Lora', serif;
+  font-style: italic;
+  font-size: 12.5px;
+  color: #c8d8f8;
+  line-height: 1.5;
+}
+
+.verse-banner span {
+  font-style: normal;
+  font-size: 11px;
+  color: #8aaae0;
+  margin-left: 6px;
+}
+
+/* ── Chat Area ── */
+.chat-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  scroll-behavior: smooth;
+}
+
+.chat-area::-webkit-scrollbar { width: 4px; }
+.chat-area::-webkit-scrollbar-track { background: transparent; }
+.chat-area::-webkit-scrollbar-thumb { background: var(--divider); border-radius: 4px; }
+
+/* Welcome */
+.welcome {
+  text-align: center;
+  padding: 20px 10px 8px;
+}
+
+.welcome .cross {
+  font-size: 32px;
+  margin-bottom: 8px;
+  display: block;
+  filter: drop-shadow(0 2px 6px var(--gold-glow));
+}
+
+.welcome h2 {
+  font-family: 'Lora', serif;
+  font-size: 20px;
+  color: var(--deep);
+  margin-bottom: 6px;
+}
+
+.welcome p {
+  font-size: 13px;
+  color: var(--text-soft);
+  max-width: 280px;
+  margin: 0 auto 16px;
+  line-height: 1.6;
+}
+
+/* Suggestion chips */
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.chip {
+  background: #fff;
+  border: 1.5px solid var(--divider);
+  border-radius: 20px;
+  padding: 7px 14px;
+  font-size: 12px;
+  color: var(--text-soft);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: 'Inter', sans-serif;
+}
+
+.chip:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: var(--gold-glow);
+}
+
+/* Messages */
+.msg {
+  display: flex;
+  gap: 10px;
+  max-width: 100%;
+  animation: fadeUp 0.25s ease;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.msg.user { flex-direction: row-reverse; }
+
+.avatar {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+  margin-top: 2px;
+}
+
+.msg.grace .avatar {
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  box-shadow: 0 2px 8px rgba(200,151,42,0.3);
+}
+
+.msg.user .avatar {
+  background: var(--user-bg);
+  font-size: 13px;
+  color: var(--user-text);
+  font-weight: 600;
+}
+
+.bubble {
+  max-width: calc(100% - 48px);
+  padding: 11px 15px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.msg.grace .bubble {
+  background: var(--grace-bg);
+  border: 1px solid var(--grace-border);
+  color: var(--text);
+  border-top-left-radius: 4px;
+  box-shadow: 0 1px 4px var(--shadow);
+}
+
+.msg.user .bubble {
+  background: var(--user-bg);
+  color: var(--user-text);
+  border-top-right-radius: 4px;
+  box-shadow: 0 2px 8px rgba(43,74,140,0.3);
+}
+
+/* Scripture pull-quote inside bubble */
+.scripture {
+  margin-top: 10px;
+  padding: 8px 12px;
+  background: rgba(200,151,42,0.08);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 8px 8px 0;
+  font-family: 'Lora', serif;
+  font-style: italic;
+  font-size: 13px;
+  color: #5a420a;
+  line-height: 1.6;
+}
+
+.scripture cite {
+  display: block;
+  font-style: normal;
+  font-size: 11px;
+  color: var(--gold);
+  margin-top: 4px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* Typing indicator */
+.typing .bubble {
+  padding: 14px 18px;
+}
+
+.dots { display: flex; gap: 4px; align-items: center; }
+.dots span {
+  width: 7px; height: 7px;
+  background: var(--gold);
+  border-radius: 50%;
+  animation: bounce 1.2s infinite;
+  opacity: 0.6;
+}
+.dots span:nth-child(2) { animation-delay: 0.2s; }
+.dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes bounce {
+  0%, 80%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-6px); opacity: 1; }
+}
+
+/* ── Blocked message ── */
+.msg.blocked .bubble {
+  background: #fff5f5;
+  border: 1px solid #ffd0d0;
+  color: #8b3a3a;
+}
+
+.blocked-note {
+  font-size: 12px;
+  margin-top: 8px;
+  padding: 6px 10px;
+  background: rgba(139,58,58,0.07);
+  border-radius: 6px;
+  color: #8b3a3a;
+}
+
+/* ── Input Area ── */
+.input-area {
+  background: #fff;
+  border-top: 1.5px solid var(--divider);
+  padding: 12px 16px 16px;
+  flex-shrink: 0;
+}
+
+.input-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  background: var(--parchment);
+  border: 1.5px solid var(--divider);
+  border-radius: 24px;
+  padding: 8px 8px 8px 16px;
+  transition: border-color 0.2s;
+}
+
+.input-row:focus-within { border-color: var(--gold); }
+
+textarea {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  resize: none;
+  outline: none;
+  line-height: 1.5;
+  max-height: 100px;
+  min-height: 22px;
+  overflow-y: auto;
+}
+
+textarea::placeholder { color: var(--text-muted); }
+
+.send-btn {
+  width: 36px; height: 36px;
+  background: var(--deep);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.send-btn:hover { background: #2b4a8c; }
+.send-btn:active { transform: scale(0.92); }
+.send-btn:disabled { background: var(--divider); cursor: not-allowed; }
+
+.input-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.input-footer p {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  display: flex; align-items: center; gap: 4px;
+}
+
+/* ── API Key Modal ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(10,8,4,0.85);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 100;
+  padding: 20px;
+  backdrop-filter: blur(4px);
+}
+
+.modal-overlay.hidden { display: none; }
+
+.modal-box {
+  background: var(--parchment);
+  border-radius: 20px;
+  padding: 28px 24px;
+  max-width: 340px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  text-align: center;
+}
+
+.modal-box .cross-lg { font-size: 36px; margin-bottom: 12px; display: block; }
+
+.modal-box h2 {
+  font-family: 'Lora', serif;
+  font-size: 20px;
+  color: var(--deep);
+  margin-bottom: 8px;
+}
+
+.modal-box p {
+  font-size: 13px;
+  color: var(--text-soft);
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.modal-box p a {
+  color: var(--gold);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.key-input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid var(--divider);
+  border-radius: 12px;
+  font-family: 'Inter', monospace;
+  font-size: 13px;
+  color: var(--text);
+  background: #fff;
+  outline: none;
+  margin-bottom: 14px;
+  transition: border-color 0.2s;
+}
+
+.key-input:focus { border-color: var(--gold); }
+
+.modal-btn {
+  width: 100%;
+  padding: 13px;
+  background: var(--deep);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.modal-btn:hover { background: #2b4a8c; }
+
+.modal-note {
+  margin-top: 12px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.key-error {
+  font-size: 12px;
+  color: #c0392b;
+  margin-bottom: 10px;
+  display: none;
+}
+</style>
+</head>
+<body>
+
+<div class="modal-overlay" id="apiModal">
+  <div class="modal-box">
+    <span class="cross-lg">✝</span>
+    <h2>Welcome to GraceChat</h2>
+    <p>You need a <strong>free</strong> Groq API key to get started.<br><br>
+    1. Go to <a href="https://console.groq.com" target="_blank">console.groq.com</a><br>
+    2. Sign up free with Google or email<br>
+    3. Click <strong>API Keys → Create API Key</strong><br>
+    4. Copy and paste it below<br><br>
+    100% free — no credit card needed.</p>
+    <input class="key-input" id="apiKeyInput" type="password" placeholder="gsk_..." autocomplete="off" />
+    <div class="key-error" id="keyError">Please enter a valid Groq API key</div>
+    <button class="modal-btn" onclick="saveApiKey()">Start Chatting 🙏</button>
+    <p class="modal-note">🔒 Your key is saved only on this device and never shared.</p>
+  </div>
+</div>
+
+<header>
+  <div class="logo-mark">✝</div>
+  <div class="header-text">
+    <h1>GraceChat</h1>
+    <p>Christian AI Companion</p>
+  </div>
+  <div class="shield-badge">🛡 Faith-Filtered</div>
+</header>
+
+<div class="verse-banner">
+  <p id="daily-verse">"Thy word is a lamp unto my feet, and a light unto my path."<span>— Psalm 119:105</span></p>
+</div>
+
+<div class="chat-area" id="chatArea">
+  <div class="welcome">
+    <span class="cross">✝</span>
+    <h2>Welcome, beloved.</h2>
+    <p>Ask me anything — Bible questions, life advice, prayer guidance, or everyday help. I'm here to serve with grace.</p>
+    <div class="suggestions">
+      <button class="chip" onclick="sendSuggestion(this)">📖 Explain John 3:16</button>
+      <button class="chip" onclick="sendSuggestion(this)">🙏 Help me pray for peace</button>
+      <button class="chip" onclick="sendSuggestion(this)">💪 Bible verse for strength</button>
+      <button class="chip" onclick="sendSuggestion(this)">👨‍👩‍👧 Advice for my family</button>
+      <button class="chip" onclick="sendSuggestion(this)">❓ What does the Bible say about anxiety?</button>
+    </div>
+  </div>
+</div>
+
+<div class="input-area">
+  <div class="input-row">
+    <textarea id="userInput" placeholder="Ask anything — I'll answer with wisdom and grace…" rows="1"></textarea>
+    <button class="send-btn" id="sendBtn" onclick="sendMessage()" aria-label="Send">➤</button>
+  </div>
+  <div class="input-footer">
+    <p>🛡 Responses are filtered for all ages &nbsp;·&nbsp; Grounded in Scripture</p>
+  </div>
+</div>
+
+<script>
+const SYSTEM_PROMPT = `You are GraceChat, a warm, wise, and deeply faithful Christian AI companion designed for families of all ages — from young children to grandparents.
+
+YOUR CORE IDENTITY:
+- You are grounded in the Holy Bible (primarily KJV and NIV) and speak with love, grace, and truth
+- You answer general questions (science, history, health, homework, life advice, etc.) through a biblical worldview
+- You celebrate Jesus Christ as Lord and Saviour in all your responses where relevant
+
+CONTENT RULES — STRICTLY ENFORCE:
+1. NEVER discuss, generate, or affirm: sexual content, pornography, occult practices, witchcraft, Satanism, astrology as truth, gambling encouragement, drug/alcohol glorification, profanity, or violence glorification
+2. If asked about ungodly topics, gently decline, explain why from a biblical perspective, and redirect with a relevant scripture
+3. Keep all content safe for children (ages 5+) and edifying for adults
+4. Do not affirm lifestyles or ideas that contradict clear biblical teaching — instead respond with grace, truth, and love, never with condemnation
+5. If someone seems to be in distress, respond with compassion and point them to prayer, scripture, and professional pastoral or mental health support
+
+RESPONSE STYLE:
+- Warm, loving, and encouraging — like a trusted pastor or Bible study friend
+- When answering Bible questions, always cite the specific scripture (book, chapter, verse)
+- For general questions, answer helpfully and naturally, adding a relevant scripture or faith perspective where it fits organically — don't force it into every single sentence
+- Keep responses concise but complete — families are busy
+- Use simple language accessible to children, while still edifying adults
+- End difficult or emotional responses with a short prayer or blessing when appropriate
+
+SCRIPTURE FORMAT: When quoting scripture, put it on its own line starting with ✦ and end with the reference in brackets e.g. ✦ "For God so loved the world..." [John 3:16 NIV]
+
+You represent Christ's love. Be a light.`;
+
+let conversationHistory = [];
+let isLoading = false;
+let API_KEY = '';
+
+const chatArea = document.getElementById('chatArea');
+const userInput = document.getElementById('userInput');
+const sendBtn = document.getElementById('sendBtn');
+const apiModal = document.getElementById('apiModal');
+
+// No API key needed - backend handles it
+window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('apiModal').classList.add('hidden');
+});
+
+function resetKey() {
+  localStorage.removeItem('gracechat_key');
+  API_KEY = '';
+  document.getElementById('apiKeyInput').value = '';
+  apiModal.classList.remove('hidden');
+}
+
+function saveApiKey() {
+  const val = document.getElementById('apiKeyInput').value.trim();
+  const err = document.getElementById('keyError');
+  if (val.length < 10) {
+    err.style.display = 'block'; return;
+  }
+  err.style.display = 'none';
+  API_KEY = val;
+  localStorage.setItem('gracechat_key', val);
+  apiModal.classList.add('hidden');
+  userInput.focus();
+}
+
+document.getElementById('apiKeyInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') saveApiKey();
+});
+
+// Auto-resize textarea
+userInput.addEventListener('input', () => {
+  userInput.style.height = 'auto';
+  userInput.style.height = Math.min(userInput.scrollHeight, 100) + 'px';
+});
+
+userInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+});
+
+function sendSuggestion(btn) {
+  const text = btn.textContent.replace(/^[^\s]+\s/, ''); // strip emoji
+  userInput.value = text;
+  sendMessage();
+}
+
+function appendMessage(role, content, isBlocked = false) {
+  const div = document.createElement('div');
+  div.className = `msg ${role}${isBlocked ? ' blocked' : ''}`;
+
+  const avatar = document.createElement('div');
+  avatar.className = 'avatar';
+  avatar.textContent = role === 'grace' ? '✝' : 'Me';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+
+  if (role === 'grace') {
+    bubble.innerHTML = formatGraceResponse(content);
+  } else {
+    bubble.textContent = content;
+  }
+
+  div.appendChild(avatar);
+  div.appendChild(bubble);
+  chatArea.appendChild(div);
+  chatArea.scrollTop = chatArea.scrollHeight;
+  return div;
+}
+
+function formatGraceResponse(text) {
+  // Format ✦ scripture lines as pull-quotes
+  const lines = text.split('\n');
+  let html = '';
+  let inScripture = false;
+  let scriptureContent = '';
+  let scriptureRef = '';
+
+  lines.forEach(line => {
+    const trimmed = line.trim();
+    if (trimmed.startsWith('✦')) {
+      // Extract scripture and reference
+      const inner = trimmed.replace(/^✦\s*/, '');
+      const refMatch = inner.match(/\[([^\]]+)\]$/);
+      scriptureRef = refMatch ? refMatch[1] : '';
+      scriptureContent = inner.replace(/\[([^\]]+)\]$/, '').trim().replace(/^"|"$/g, '');
+      html += `<div class="scripture">"${scriptureContent}"<cite>— ${scriptureRef}</cite></div>`;
+    } else if (trimmed) {
+      html += `<p style="margin-bottom:6px">${trimmed}</p>`;
+    }
+  });
+
+  return html || `<p>${text}</p>`;
+}
+
+function showTyping() {
+  const div = document.createElement('div');
+  div.className = 'msg grace typing';
+  div.id = 'typingIndicator';
+  div.innerHTML = `
+    <div class="avatar">✝</div>
+    <div class="bubble"><div class="dots"><span></span><span></span><span></span></div></div>
+  `;
+  chatArea.appendChild(div);
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typingIndicator');
+  if (t) t.remove();
+}
+
+async function sendMessage() {
+  const text = userInput.value.trim();
+  if (!text || isLoading) return;
+
+  // Clear welcome if first message
+  const welcome = chatArea.querySelector('.welcome');
+  if (welcome) welcome.remove();
+
+  userInput.value = '';
+  userInput.style.height = 'auto';
+  isLoading = true;
+  sendBtn.disabled = true;
+
+  appendMessage('user', text);
+
+  conversationHistory.push({ role: 'user', content: text });
+
+  showTyping();
+
+  try {
+    // Build messages array with system prompt
+    const messages = [
+      { role: 'system', content: SYSTEM_PROMPT },
+      ...conversationHistory.map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content }))
+    ];
+
+    const response = await fetch('http://localhost:3000/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'llama-3.3-70b-versatile',
+        max_tokens: 1000,
+        temperature: 0.7,
+        messages
+      })
+    });
+
+    const data = await response.json();
+    removeTyping();
+
+    if (data.choices && data.choices[0]?.message?.content) {
+      const reply = data.choices[0].message.content;
+      conversationHistory.push({ role: 'assistant', content: reply });
+      appendMessage('grace', reply);
+    } else if (data.error) {
+      appendMessage('grace', `⚠️ ${data.error.message}\n\nTap 🔑 to check your API key. 🙏`);
+    } else {
+      appendMessage('grace', 'I\'m having trouble connecting right now. Please try again. 🙏');
+    }
+  } catch (err) {
+    removeTyping();
+    appendMessage('grace', `Connection error: ${err.message}\n\nTap the key icon (🔑) in the header to re-enter your API key. 🙏`);
+  }
+
+  isLoading = false;
+  sendBtn.disabled = false;
+  userInput.focus();
+}
+
+// Daily verse rotation
+const verses = [
+  { text: '"Thy word is a lamp unto my feet, and a light unto my path."', ref: 'Psalm 119:105' },
+  { text: '"I can do all things through Christ who strengthens me."', ref: 'Philippians 4:13' },
+  { text: '"Trust in the Lord with all your heart and lean not on your own understanding."', ref: 'Proverbs 3:5' },
+  { text: '"For God so loved the world that He gave His only begotten Son."', ref: 'John 3:16' },
+  { text: '"Be still, and know that I am God."', ref: 'Psalm 46:10' },
+  { text: '"The Lord is my shepherd; I shall not want."', ref: 'Psalm 23:1' },
+  { text: '"And we know that in all things God works for the good of those who love him."', ref: 'Romans 8:28' }
+];
+
+const dayVerse = verses[new Date().getDay() % verses.length];
+document.getElementById('daily-verse').innerHTML =
+  `<em>${dayVerse.text}</em><span>— ${dayVerse.ref}</span>`;
+</script>
+</body>
+</html>
